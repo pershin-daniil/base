@@ -1,0 +1,52 @@
+version: 3
+
+silent: true
+
+vars:
+  TOOLS_DIR:
+    sh: echo "`pwd`/bin/devtools"
+
+  DEV_TOOLS:
+    github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.5.0
+
+tasks:
+  default:
+    desc: Выполняет полный цикл проверок
+    cmds:
+      - task: tidy
+      - task: fmt
+      - task: lint:run
+      - task: test
+
+  tidy:
+    cmds:
+      - go mod tidy
+
+  fmt:
+    cmds:
+      - |
+        {{.TOOLS_DIR}}/golangci-lint fmt -v ./...
+
+  lint:run:
+    cmds:
+      - |
+        {{.TOOLS_DIR}}/golangci-lint run -v ./...
+
+  lint:fix:
+    cmds:
+      - |
+        {{.TOOLS_DIR}}/golangci-lint run --fix -v ./...
+        
+  test:
+    cmds:
+      - go test -race ./...
+
+  devtools:install:
+    dir: "{{.TOOLS_DIR}}"
+    cmds:
+      - |
+        export GOBIN="{{.TOOLS_DIR}}"
+        {{range $i, $tool := .DEV_TOOLS | trim | splitLines -}}
+          go install {{$tool}}
+        {{end}}
+      - ls -l "{{.TOOLS_DIR}}"
