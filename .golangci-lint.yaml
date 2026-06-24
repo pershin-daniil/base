@@ -1,0 +1,146 @@
+version: "2"
+linters:
+  default: none
+  enable:
+    # 🔹 Форматирование кода (стиль и единообразие)
+    - asciicheck       # Запрещает не-ASCII символы в коде (помогает избежать скрытых символов)
+    - whitespace       # Проверяет наличие лишних пробелов в коде
+
+    # 🔹 Работа с модулями и зависимостями
+    - gomoddirectives  # Проверяет, что в go.mod нет лишних или некорректных директив
+    - gomodguard       # Запрещает определенные модули (например, устаревшие или запрещенные в проекте)
+    - depguard         # Ограничивает использование определенных зависимостей
+
+    # 🔹 Стиль и качество кода
+    - bodyclose        # Проверяет, что HTTP-ответы (resp.Body) закрываются после использования
+    - contextcheck     # Проверяет корректное использование context.Context
+    - errcheck         # Проверяет, что ошибки обработаны, а не игнорируются
+    - errchkjson       # Проверяет ошибки при использовании json.Unmarshal/json.Marshal
+    - errname          # Рекомендует давать ошибкам осмысленные имена (например, `ErrInvalidInput`)
+    - exhaustive       # Гарантирует, что switch-case обработал все возможные значения (для `iota`, `enum`)
+    - copyloopvar      # Предупреждает об использовании переменной цикла внутри замыканий (ошибка Go)
+    - forbidigo        # Запрещает использование некоторых нежелательных конструкций
+    - goconst          # Выносит повторяющиеся строковые и числовые литералы в константы
+    - gocritic         # Собирает множество полезных проверок, включая стиль, оптимизацию и ошибки
+    - gocyclo          # Измеряет сложность функций и предупреждает о слишком сложном коде
+    - godot            # Проверяет, что комментарии заканчиваются точкой (стиль документации)
+    - goheader         # Проверяет наличие и корректность заголовков лицензии в файлах
+    - importas         # Следит за тем, чтобы определенные пакеты импортировались с нужным псевдонимом
+    - ineffassign      # Находит переменные, которым присваиваются значения, но они не используются
+    - inamedparam      # Проверяет, что именованные параметры интерфейсов и структур осмысленны
+    - lll              # Лимитирует максимальную длину строк кода (например, не более 120 символов)
+    - makezero         # Гарантирует, что `make(T, 0)` используется вместо `make(T)`
+    - musttag          # Требует, чтобы определенные структуры имели теги (например, JSON или XML)
+    - nakedret         # Предупреждает о неявных return (без указания переменных)
+    - nestif           # Предупреждает о слишком глубоко вложенных `if`-ах
+    - noctx            # Проверяет, что в HTTP-запросах и SQL-операциях используется context.Context
+    - nosprintfhostport # Запрещает использовать fmt.Sprintf("%s:%d", host, port) (используйте net.JoinHostPort)
+    - nolintlint        # Контролирует использование `//nolint`, предотвращая злоупотребление
+    - perfsprint       # Предупреждает об использовании fmt.Sprintf там, где можно обойтись без него
+    - prealloc         # Рекомендует предварительное выделение памяти для слайсов (оптимизация)
+    - predeclared      # Предотвращает переопределение встроенных идентификаторов (например, `len`, `new`)
+    - reassign         # Предупреждает об избыточных повторных присваиваниях переменным
+    - rowserrcheck     # Проверяет, что ошибки `sql.Rows` обрабатываются корректно
+    - sloglint         # Проверяет корректное использование `slog` (Go 1.21+)
+    - sqlclosecheck    # Проверяет, что SQL-ресурсы (rows, stmt, tx) корректно закрываются
+    - testableexamples # Проверяет, что примеры кода в комментариях корректны и компилируются
+    - tparallel        # Рекомендует использование t.Parallel() в тестах, где это возможно
+    - unconvert        # Убирает ненужные преобразования типов (например, `int32(x)` → `x`)
+    - unparam          # Проверяет, есть ли неиспользуемые параметры в функциях
+    - unused           # Проверяет, что переменные, функции и типы не остаются неиспользованными
+    - usestdlibvars    # Предлагает использовать стандартные константы (например, `http.StatusOK`, `time.Second`)
+    - wastedassign     # Предупреждает о переменных, которые присваиваются, но не используются
+
+    # 🔹 Безопасность
+    - bidichk          # Защищает от скрытых Unicode-символов (Bidi) в коде
+    - gosec            # Ищет уязвимости и небезопасные конструкции (SQL-инъекции, слабые крипто-алгоритмы)
+
+    # 🔹 Проверка тестов
+    - ginkgolinter     # Проверяет стиль и правильность написания тестов с Ginkgo
+    - testifylint      # Анализирует тесты, написанные с помощью testify
+
+    # 🔹 Статический анализ кода
+    - staticcheck      # Один из самых мощных анализаторов: находит ошибки, дубли, плохие практики
+    - govet            # Встроенный анализатор Go, выявляет логические ошибки и потенциальные баги
+    - misspell         # Проверяет орфографические ошибки в комментариях, строках, документации
+
+  settings:
+    exhaustive:
+      default-signifies-exhaustive: true
+
+    depguard:
+      rules:
+        main:
+          deny:
+            - pkg: "github.com/pkg/errors"
+              desc: Should be replaced by standard lib errors package
+
+    forbidigo:
+      forbid:
+        - pattern: '^(fmt\.Print(|f|ln)|print|println)$'
+          msg: "Do not commit print statements. Use log instead."
+        - pattern: 'errors\.Wrap'
+          msg: "Use errors.New or fmt.Errorf instead of errors.Wrap"
+        - pattern: 'errors\.Cause'
+          msg: "Use errors.As or errors.Is instead of errors.Cause"
+
+    gocritic:
+      enabled-tags:
+        - performance
+        - style
+        - experimental
+      disabled-checks:
+        - wrapperFunc
+
+    gosec:
+      excludes:
+        - G109
+        - G115
+        - G404
+        - G402
+
+    govet:
+      enable-all: true
+      disable:
+        - shadow
+        - fieldalignment
+
+    lll:
+      line-length: 140
+
+    nolintlint:
+      allow-no-explanation: [ "lll" ]
+      require-explanation: true
+
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [ nolintlint ]
+    paths:
+      - swagger-ui
+      - configs
+      - templates
+
+formatters:
+  enable:
+    - gci
+    - gofmt
+    - gofumpt
+    - goimports
+    - golines
+  settings:
+    gci:
+      sections:
+        - standard
+        - default
+        - localmodule
+
+    golines:
+      max-len: 140
+
+run:
+  tests: true
+  concurrency: 4
+
+severity:
+  default: error
